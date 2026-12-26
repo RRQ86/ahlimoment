@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ahli Moment — Link in Bio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Tema Kustom & Animasi Halus */
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    /* 1. Theme: Dark Modern */
+    .theme-dark {
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 55%, #020617 100%);
+      color: #f8fafc;
+    }
+    .theme-dark .bio-card {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #f8fafc;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .theme-dark .bio-card:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(148, 163, 184, 0.35);
+      transform: translateY(-2px);
+    }
+    .theme-dark .sub-text { color: #94a3b8; }
+    .theme-dark .avatar-ring { border-color: rgba(56, 189, 248, 0.5); }
+
+    /* 2. Theme: Light Minimal */
+    .theme-light {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .theme-light .bio-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .theme-light .bio-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      transform: translateY(-2px);
+    }
+    .theme-light .sub-text { color: #64748b; }
+    .theme-light .avatar-ring { border-color: #0f172a; }
+
+    /* 3. Theme: Gradient Dreamy */
+    .theme-dreamy {
+      background: linear-gradient(135deg, #fce7f3 0%, #ede9fe 48%, #dbeafe 100%);
+      color: #1e1b4b;
+    }
+    .theme-dreamy .bio-card {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      color: #1e1b4b;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.1);
+    }
+    .theme-dreamy .bio-card:hover {
+      background: rgba(255, 255, 255, 0.96);
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 12px 28px rgba(139, 92, 246, 0.18);
+    }
+    .theme-dreamy .sub-text { color: #4c1d95; opacity: 0.8; }
+    .theme-dreamy .avatar-ring { border-color: #a855f7; }
+
+    /* 4. Theme: Glassmorphism Ocean */
+    .theme-glass {
+      background: linear-gradient(160deg, #0f766e 0%, #1d4ed8 55%, #312e81 100%);
+      color: #ffffff;
+    }
+    .theme-glass .bio-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .theme-glass .bio-card:hover {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.45);
+      transform: translateY(-2px);
+    }
+    .theme-glass .sub-text { color: rgba(255, 255, 255, 0.82); }
+    .theme-glass .avatar-ring { border-color: rgba(255, 255, 255, 0.7); }
+
+    /* Animasi & Transisi */
+    .bio-card {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.35s ease forwards;
+    }
+  </style>
+</head>
+<body class="theme-dark min-h-screen flex flex-col items-center justify-between px-4 py-10 selection:bg-sky-500 selection:text-white overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm transition-opacity duration-300">
+    <div class="w-10 h-10 border-4 border-sky-500/30 border-t-sky-400 rounded-full animate-spin"></div>
+    <p class="mt-4 text-sm text-slate-300 font-medium">Menghubungkan ke cloud...</p>
+  </div>
+
+  <!-- ==================== PUBLIC BIO VIEW ==================== -->
+  <main id="public-view" class="w-full max-w-md mx-auto flex flex-col items-center text-center animate-fade-in">
+    <!-- Profile Header (Ketuk foto 5x cepat untuk akses login pemilik) -->
+    <div class="relative mb-4">
+      <img
+        id="public-avatar"
+        src="https://placehold.co/240x240/0f172a/38bdf8?text=AM"
+        alt="Foto Profil"
+        onerror="this.src='https://placehold.co/240x240/0f172a/38bdf8?text=AM'"
+        class="w-28 h-28 rounded-full object-cover border-4 avatar-ring shadow-2xl select-none cursor-pointer transition-transform active:scale-95"
+      />
+    </div>
+
+    <h1 id="public-name" class="text-2xl font-extrabold tracking-tight">Ahli Moment</h1>
+    <p id="public-username" class="text-sm font-medium sub-text mt-0.5">@ahli_moment</p>
+    <p id="public-bio" class="text-sm leading-relaxed sub-text mt-3 max-w-xs">
+      Photography &amp; Short-form Video Creator. Mengabadikan momen terbaik Anda dalam foto &amp; video sinematik.
+    </p>
+
+    <!-- Action Buttons -->
+    <div class="mt-4 flex items-center justify-center gap-2">
+      <button id="btn-share-profile" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-full bio-card cursor-pointer">
+        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+        Bagikan Profil
+      </button>
+      <button id="btn-refresh-public" type="button" title="Muat ulang data" class="inline-flex items-center justify-center w-9 h-9 rounded-full bio-card cursor-pointer">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+
+    <!-- Links List -->
+    <div id="public-links" class="w-full mt-7 flex flex-col gap-3.5">
+      <!-- Tautan dirender oleh JavaScript -->
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-md mx-auto mt-12 pt-6 flex flex-col items-center gap-2 text-center">
+    <p class="text-xs sub-text">&copy; <span id="current-year"></span> <span id="footer-brand">Ahli Moment</span>. All rights reserved.</p>
+  </footer>
+
+  <!-- ==================== OWNER LOGIN MODAL ==================== -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700/70 rounded-3xl p-6 shadow-2xl text-slate-100 relative animate-fade-in">
+      <button id="btn-close-login" type="button" class="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold">Login Pemilik</h2>
+          <p class="text-xs text-slate-400">Masukkan ID dan Password pemilik</p>
+        </div>
+      </div>
+
+      <form id="auth-form" class="flex flex-col gap-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">ID Login</label>
+          <input
+            type="text"
+            id="auth-id"
+            required
+            autocomplete="username"
+            placeholder="Masukkan ID login"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+          <input
+            type="password"
+            id="auth-password"
+            required
+            autocomplete="current-password"
+            placeholder="Masukkan password"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+          />
+        </div>
+
+        <p id="auth-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
+
+        <button
+          type="submit"
+          class="w-full mt-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Masuk ke Panel Admin</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN DASHBOARD ==================== -->
+  <div id="admin-view" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md overflow-y-auto">
+    <div class="max-w-3xl mx-auto px-4 py-6 sm:py-8 text-slate-100">
+      <!-- Header Admin -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold">Panel Pengaturan Bio</h2>
+            <p id="admin-status" class="text-xs text-emerald-400">Terhubung ke Cloud Real-Time</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-preview-public" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold transition cursor-pointer">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            Preview Publik
+          </button>
+          <button id="btn-logout" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition cursor-pointer">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Konten Admin -->
+      <div class="mt-6 grid grid-cols-1 gap-6">
+        <!-- 1. Profil & Tema -->
+        <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <i data-lucide="user-cog" class="w-5 h-5 text-sky-400"></i>
+            <h3 class="text-base font-bold">Profil &amp; Tema Tampilan</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Nama Tampilan</label>
+              <input id="input-name" type="text" placeholder="Ahli Moment" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Username</label>
+              <input id="input-username" type="text" placeholder="@ahli_moment" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Bio / Deskripsi Singkat</label>
+              <textarea id="input-bio" rows="2" placeholder="Ceritakan singkat tentang diri atau karya Anda..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500"></textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">URL Foto Profil (Avatar)</label>
+              <div class="flex gap-3 items-center">
+                <img id="preview-avatar-input" src="https://placehold.co/120x120/0f172a/38bdf8?text=AM" onerror="this.src='https://placehold.co/120x120/0f172a/38bdf8?text=AM'" class="w-12 h-12 rounded-full object-cover border border-slate-700 shrink-0" alt="Preview Avatar" />
+                <input id="input-avatar" type="url" placeholder="https://contoh.com/foto-profil.jpg" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                <button type="button" id="btn-upload-avatar" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 transition cursor-pointer">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  Upload Foto
+                </button>
+                <input id="input-avatar-file" type="file" accept="image/*" class="hidden" />
+                <button type="button" id="btn-delete-avatar" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  Hapus Foto
+                </button>
+                <span class="text-[11px] text-slate-400 self-center ml-1">Preset:</span>
+                <button type="button" data-avatar="https://placehold.co/240x240/0f172a/38bdf8?text=AM" class="preset-avatar text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 transition cursor-pointer">Gelap Biru</button>
+                <button type="button" data-avatar="https://placehold.co/240x240/7c3aed/ffffff?text=AM" class="preset-avatar text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 transition cursor-pointer">Ungu</button>
+                <button type="button" data-avatar="https://placehold.co/240x240/0f766e/ccfbf1?text=AM" class="preset-avatar text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 transition cursor-pointer">Toska</button>
+              </div>
+            </div>
+
+            <!-- Pilihan Tema -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-300 mb-2">Tema Warna Website</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <button type="button" data-theme="dark" class="theme-option p-3 rounded-2xl border border-slate-700 bg-slate-950 text-left transition cursor-pointer">
+                  <div class="w-full h-5 rounded-lg bg-gradient-to-r from-slate-800 to-slate-950 border border-slate-700 mb-2"></div>
+                  <span class="text-xs font-semibold block">Dark Modern</span>
+                </button>
+                <button type="button" data-theme="light" class="theme-option p-3 rounded-2xl border border-slate-700 bg-slate-950 text-left transition cursor-pointer">
+                  <div class="w-full h-5 rounded-lg bg-gradient-to-r from-white to-slate-200 mb-2"></div>
+                  <span class="text-xs font-semibold block">Light Minimal</span>
+                </button>
+                <button type="button" data-theme="dreamy" class="theme-option p-3 rounded-2xl border border-slate-700 bg-slate-950 text-left transition cursor-pointer">
+                  <div class="w-full h-5 rounded-lg bg-gradient-to-r from-pink-200 via-purple-200 to-blue-200 mb-2"></div>
+                  <span class="text-xs font-semibold block">Gradient Dreamy</span>
+                </button>
+                <button type="button" data-theme="glass" class="theme-option p-3 rounded-2xl border border-slate-700 bg-slate-950 text-left transition cursor-pointer">
+                  <div class="w-full h-5 rounded-lg bg-gradient-to-r from-teal-600 via-blue-700 to-indigo-800 mb-2"></div>
+                  <span class="text-xs font-semibold block">Glass Ocean</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Kelola Tautan Bercabang -->
+        <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="link" class="w-5 h-5 text-sky-400"></i>
+              <h3 class="text-base font-bold">Kelola Daftar Tautan</h3>
+            </div>
+            <button id="btn-add-link" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Tambah Tautan
+            </button>
+          </div>
+
+          <div id="admin-links-list" class="flex flex-col gap-3"></div>
+        </section>
+
+        <!-- 3. Cadangkan, Upload & Reset Data -->
+        <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <i data-lucide="database" class="w-5 h-5 text-sky-400"></i>
+            <h3 class="text-base font-bold">Cadangkan &amp; Kelola Data</h3>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">
+            Unduh cadangan seluruh data bio dalam format JSON, upload kembali kapan saja, atau reset ke setelan awal.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button id="btn-export-data" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-bold transition cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Unduh Data
+            </button>
+            <button id="btn-import-data" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-bold transition cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Upload Data
+            </button>
+            <input id="input-import-file" type="file" accept="application/json,.json" class="hidden" />
+            <button id="btn-reset-data" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition cursor-pointer">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              Reset Data
+            </button>
+          </div>
+        </section>
+
+        <!-- Sticky Save Bar -->
+        <div class="sticky bottom-4 z-20 flex items-center justify-between gap-3 bg-slate-900/95 border border-slate-700 backdrop-blur-md p-3.5 rounded-2xl shadow-2xl">
+          <p class="text-xs text-slate-400 hidden sm:block">Perubahan langsung tersinkronisasi real-time ke semua pengunjung.</p>
+          <button id="btn-save-all" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Perubahan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI RESET ==================== -->
+  <div id="reset-confirm-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700/70 rounded-3xl p-6 shadow-2xl text-slate-100 animate-fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-base font-bold">Reset Semua Data?</h3>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed mb-5">
+        Seluruh profil, tema, dan daftar tautan akan dikembalikan ke setelan awal di cloud. Pastikan Anda sudah mengunduh cadangan jika diperlukan.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold transition cursor-pointer">
+          Batal
+        </button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold transition cursor-pointer">
+          Ya, Reset Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== CONFIG & STATE ====================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ahli-moment-bio';
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD2EnsBmgV4V7DJe7UUboMShFqKJv2p0qM",
+      authDomain: "ahlimoment-b586b.firebaseapp.com",
+      projectId: "ahlimoment-b586b",
+      storageBucket: "ahlimoment-b586b.firebasestorage.app",
+      messagingSenderId: "613672883731",
+      appId: "1:613672883731:web:a267ca765a5da981bb11e6"
+    };
+
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : MANUAL_FIREBASE_CONFIG;
+
+    const OWNER_ID = 'am100603';
+    const OWNER_PASS = '100603';
+    const DEFAULT_CHANNEL = 'ahli-moment-bio-am100603';
+
+    const getCloudChannel = () => {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get('bio') || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+      return fromUrl || DEFAULT_CHANNEL;
+    };
+
+    const activeChannel = getCloudChannel();
+
+    const DEFAULT_BIO_DATA = {
+      name: 'Ahli Moment',
+      username: '@ahli_moment',
+      bio: 'Photography & Short-form Video Creator. Mengabadikan momen terbaik Anda dalam foto & video sinematik.',
+      avatarUrl: 'https://placehold.co/240x240/0f172a/38bdf8?text=AM',
+      theme: 'dark',
+      links: []
+    };
+
+    let app, auth, db;
+    let currentUser = null;
+    let isOwnerLoggedIn = false;
+    let unsubscribeBio = null;
+
+    let currentData = structuredClone(DEFAULT_BIO_DATA);
+    let draftData = structuredClone(DEFAULT_BIO_DATA);
+    const expandedLinkIds = new Set();
+
+    // ==================== UI HELPERS ====================
+    const showToast = (message, type = 'success') => {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-500 text-white'
+        : type === 'info'
+          ? 'bg-sky-500 text-slate-950'
+          : 'bg-emerald-500 text-slate-950';
+      el.className = `px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg transition-all duration-300 ${colors}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    };
+
+    const escapeHtml = (str) => String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    const getIconName = (key) => {
+      const allowed = ['instagram', 'video', 'youtube', 'globe', 'message-circle', 'camera', 'mail', 'shopping-bag', 'music', 'map-pin', 'link'];
+      return allowed.includes(key) ? key : 'link';
+    };
+
+    const applyTheme = (theme) => {
+      document.body.classList.remove('theme-dark', 'theme-light', 'theme-dreamy', 'theme-glass');
+      document.body.classList.add(`theme-${theme || 'dark'}`);
+    };
+
+    const setAdminStatus = (text, isError = false) => {
+      const el = document.getElementById('admin-status');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-xs ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+    };
+
+    const normalizeBioData = (data = {}) => ({
+      name: typeof data.name === 'string' ? data.name : DEFAULT_BIO_DATA.name,
+      username: typeof data.username === 'string' ? data.username : DEFAULT_BIO_DATA.username,
+      bio: typeof data.bio === 'string' ? data.bio : DEFAULT_BIO_DATA.bio,
+      avatarUrl: typeof data.avatarUrl === 'string' ? data.avatarUrl : DEFAULT_BIO_DATA.avatarUrl,
+      theme: typeof data.theme === 'string' ? data.theme : DEFAULT_BIO_DATA.theme,
+      links: Array.isArray(data.links) ? data.links : [],
+      updatedAt: data.updatedAt || ''
+    });
+
+    const getBioDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', `bioSettings_${activeChannel}`, 'main');
+
+    const hideLoader = () => {
+      const loader = document.getElementById('loading-overlay');
+      if (!loader || loader.classList.contains('hidden')) return;
+      loader.style.opacity = '0';
+      setTimeout(() => loader.classList.add('hidden'), 250);
+    };
+
+    // ==================== RENDER PUBLIC VIEW ====================
+    const renderPublicLinkNode = (item, depth = 0) => {
+      const activeSubs = (item.subLinks || []).filter(s => s.active && s.title);
+      const hasSubs = activeSubs.length > 0;
+      const isExpanded = expandedLinkIds.has(item.id);
+      const isRoot = depth === 0;
+
+      if (!hasSubs) {
+        if (isRoot) {
+          return `
+            <a href="${escapeHtml(item.url || '#')}" target="_blank" rel="noopener noreferrer"
+              class="bio-card w-full px-5 py-3.5 rounded-2xl flex items-center justify-between gap-3 group cursor-pointer">
+              <div class="w-9 h-9 rounded-xl bg-sky-500/15 flex items-center justify-center shrink-0">
+                <i data-lucide="${getIconName(item.icon)}" class="w-5 h-5"></i>
+              </div>
+              <span class="font-semibold text-sm flex-1 text-center truncate">${escapeHtml(item.title)}</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+            </a>
+          `;
+        }
+        return `
+          <a href="${escapeHtml(item.url || '#')}" target="_blank" rel="noopener noreferrer"
+            class="bio-card w-full px-4 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs font-semibold cursor-pointer opacity-95 hover:opacity-100">
+            <i data-lucide="corner-down-right" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+            <span class="flex-1 text-left truncate">${escapeHtml(item.title)}</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+          </a>
+        `;
+      }
+
+      return `
+        <div class="w-full flex flex-col gap-2">
+          <button type="button" data-toggle-branch="${escapeHtml(item.id)}"
+            class="bio-card w-full ${isRoot ? 'px-5 py-3.5 rounded-2xl' : 'px-4 py-2.5 rounded-xl text-xs'} flex items-center justify-between gap-3 group cursor-pointer">
+            ${isRoot ? `
+              <div class="w-9 h-9 rounded-xl bg-sky-500/15 flex items-center justify-center shrink-0">
+                <i data-lucide="${getIconName(item.icon)}" class="w-5 h-5"></i>
+              </div>
+              <span class="font-semibold text-sm flex-1 text-center truncate">${escapeHtml(item.title)}</span>
+            ` : `
+              <i data-lucide="folder" class="w-3.5 h-3.5 opacity-75 shrink-0"></i>
+              <span class="font-semibold flex-1 text-left truncate">${escapeHtml(item.title)}</span>
+            `}
+            <i data-lucide="chevron-down" class="w-4 h-4 opacity-70 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}"></i>
+          </button>
+          <div class="${isExpanded ? 'flex' : 'hidden'} flex-col gap-2 pl-4 pr-1 animate-fade-in">
+            ${activeSubs.map(sub => renderPublicLinkNode(sub, depth + 1)).join('')}
+          </div>
+        </div>
+      `;
+    };
+
+    const renderPublicView = () => {
+      applyTheme(currentData.theme);
+      document.title = currentData.name ? `${currentData.name} — Link in Bio` : 'Link in Bio';
+      document.getElementById('public-name').textContent = currentData.name || '';
+      document.getElementById('public-username').textContent = currentData.username || '';
+      document.getElementById('public-bio').textContent = currentData.bio || '';
+      document.getElementById('footer-brand').textContent = currentData.name || 'Link in Bio';
+      document.getElementById('public-avatar').src = currentData.avatarUrl || DEFAULT_BIO_DATA.avatarUrl;
+
+      const container = document.getElementById('public-links');
+      const activeLinks = (currentData.links || []).filter(l => l.active && l.title);
+
+      if (activeLinks.length === 0) {
+        container.innerHTML = `<div class="p-6 rounded-2xl bio-card text-xs sub-text">Belum ada tautan yang aktif saat ini.</div>`;
+      } else {
+        container.innerHTML = activeLinks.map(link => renderPublicLinkNode(link, 0)).join('');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    // ==================== RENDER ADMIN VIEW ====================
+    const renderAdminThemeButtons = () => {
+      document.querySelectorAll('.theme-option').forEach(btn => {
+        const selected = btn.dataset.theme === draftData.theme;
+        btn.classList.toggle('border-sky-400', selected);
+        btn.classList.toggle('ring-2', selected);
+        btn.classList.toggle('ring-sky-500/30', selected);
+      });
+    };
+
+    const renderAdminSubLinksRecursive = (subLinks, parentPath) => {
+      if (!Array.isArray(subLinks) || subLinks.length === 0) return '';
+      return `
+        <div class="flex flex-col gap-2 pl-3 border-l-2 border-slate-800 mt-1">
+          ${subLinks.map((sub, idx) => {
+            const path = `${parentPath}.${idx}`;
+            return `
+              <div class="flex flex-col gap-2 bg-slate-900/70 p-2.5 rounded-xl border border-slate-800">
+                <div class="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_auto] gap-2 items-center">
+                  <input type="text" data-sub-field="title" data-path="${path}" value="${escapeHtml(sub.title)}" placeholder="Nama cabang" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs focus:outline-none focus:border-sky-500" />
+                  <input type="url" data-sub-field="url" data-path="${path}" value="${escapeHtml(sub.url)}" placeholder="https://..." class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs focus:outline-none focus:border-sky-500" />
+                  <div class="flex items-center justify-end gap-1.5">
+                    <button type="button" data-action="add-sub" data-path="${path}" class="px-2 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-1">
+                      <i data-lucide="plus" class="w-3 h-3"></i> Cabang
+                    </button>
+                    <label class="inline-flex items-center gap-1 text-[11px] text-slate-300 px-1.5 py-1 rounded-md bg-slate-950 border border-slate-800 cursor-pointer">
+                      <input type="checkbox" data-sub-field="active" data-path="${path}" ${sub.active ? 'checked' : ''} class="accent-emerald-500 w-3 h-3" /> Aktif
+                    </label>
+                    <button type="button" data-action="delete-sub" data-path="${path}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 transition cursor-pointer">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+                ${renderAdminSubLinksRecursive(sub.subLinks, path)}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    };
+
+    const renderAdminLinks = () => {
+      const container = document.getElementById('admin-links-list');
+      const links = draftData.links || [];
+
+      if (links.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-slate-950/60 rounded-2xl border border-dashed border-slate-700">Belum ada tautan. Klik "Tambah Tautan" untuk memulai.</p>`;
+        return;
+      }
+
+      container.innerHTML = links.map((link, index) => `
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-400">#${index + 1}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="up" data-index="${index}" ${index === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 transition cursor-pointer">
+                <i data-lucide="chevron-up" class="w-4 h-4"></i>
+              </button>
+              <button type="button" data-action="down" data-index="${index}" ${index === links.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 transition cursor-pointer">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </button>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer">
+                <input type="checkbox" data-field="active" data-index="${index}" ${link.active ? 'checked' : ''} class="accent-emerald-500 w-3.5 h-3.5" /> Aktif
+              </label>
+              <button type="button" data-action="delete" data-index="${index}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 transition cursor-pointer">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="text" data-field="title" data-index="${index}" value="${escapeHtml(link.title)}" placeholder="Judul tombol" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-sky-500" />
+            <input type="url" data-field="url" data-index="${index}" value="${escapeHtml(link.url)}" placeholder="https://..." class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-sky-500" />
+            <select data-field="icon" data-index="${index}" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-sky-500">
+              <option value="instagram" ${link.icon === 'instagram' ? 'selected' : ''}>Ikon: Instagram</option>
+              <option value="video" ${link.icon === 'video' ? 'selected' : ''}>Ikon: TikTok / Video</option>
+              <option value="message-circle" ${link.icon === 'message-circle' ? 'selected' : ''}>Ikon: WhatsApp / Chat</option>
+              <option value="youtube" ${link.icon === 'youtube' ? 'selected' : ''}>Ikon: YouTube</option>
+              <option value="globe" ${link.icon === 'globe' ? 'selected' : ''}>Ikon: Website</option>
+              <option value="camera" ${link.icon === 'camera' ? 'selected' : ''}>Ikon: Kamera / Foto</option>
+              <option value="mail" ${link.icon === 'mail' ? 'selected' : ''}>Ikon: Email</option>
+              <option value="shopping-bag" ${link.icon === 'shopping-bag' ? 'selected' : ''}>Ikon: Toko</option>
+              <option value="music" ${link.icon === 'music' ? 'selected' : ''}>Ikon: Musik</option>
+              <option value="map-pin" ${link.icon === 'map-pin' ? 'selected' : ''}>Ikon: Lokasi</option>
+              <option value="link" ${link.icon === 'link' ? 'selected' : ''}>Ikon: Tautan Umum</option>
+            </select>
+          </div>
+
+          <div class="mt-1 pt-3 border-t border-slate-800/80 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="git-branch" class="w-3.5 h-3.5 text-sky-400"></i>
+                Sub-Tautan (${(link.subLinks || []).length})
+              </span>
+              <button type="button" data-action="add-sub" data-path="${index}" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 transition cursor-pointer inline-flex items-center gap-1">
+                <i data-lucide="plus" class="w-3 h-3"></i> Tambah Cabang
+              </button>
+            </div>
+            ${renderAdminSubLinksRecursive(link.subLinks, String(index))}
+          </div>
+        </div>
+      `).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    const populateAdminForm = () => {
+      draftData = structuredClone(currentData);
+      document.getElementById('input-name').value = draftData.name || '';
+      document.getElementById('input-username').value = draftData.username || '';
+      document.getElementById('input-bio').value = draftData.bio || '';
+      document.getElementById('input-avatar').value = draftData.avatarUrl || '';
+      document.getElementById('preview-avatar-input').src = draftData.avatarUrl || DEFAULT_BIO_DATA.avatarUrl;
+      renderAdminThemeButtons();
+      renderAdminLinks();
+    };
+
+    const openAdminPanel = () => {
+      if (!isOwnerLoggedIn) {
+        openLoginModal();
+        return;
+      }
+      populateAdminForm();
+      document.getElementById('admin-view').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeAdminPanel = () => {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+
+    const openLoginModal = () => {
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('auth-form').reset();
+      document.getElementById('login-modal').classList.remove('hidden');
+    };
+
+    const closeLoginModal = () => {
+      document.getElementById('login-modal').classList.add('hidden');
+    };
+
+    // ==================== FIRESTORE REAL-TIME ====================
+    const startRealtimeListener = () => {
+      if (!db || !currentUser) return;
+      if (unsubscribeBio) {
+        unsubscribeBio();
+        unsubscribeBio = null;
+      }
+      unsubscribeBio = onSnapshot(
+        getBioDocRef(),
+        (snap) => {
+          setAdminStatus('Terhubung ke Cloud Real-Time', false);
+          if (snap.exists()) {
+            currentData = normalizeBioData(snap.data());
+            renderPublicView();
+          }
+          hideLoader();
+        },
+        (err) => {
+          console.error('Firestore listener error:', err);
+          setAdminStatus(`Koneksi bermasalah: ${err.code || err.message}`, true);
+          hideLoader();
+        }
+      );
+    };
+
+    const saveToCloud = async (payload) => {
+      if (!db || !currentUser) {
+        throw new Error('Belum terhubung ke cloud.');
+      }
+      await setDoc(getBioDocRef(), payload);
+    };
+
+    // ==================== INIT APP ====================
+    const initApp = async () => {
+      document.getElementById('current-year').textContent = new Date().getFullYear();
+      renderPublicView();
+
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        startRealtimeListener();
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setAdminStatus(`Gagal inisialisasi cloud: ${err.code || err.message}`, true);
+        hideLoader();
+      }
+    };
+
+    // ==================== EVENT LISTENERS ====================
+    // Toggle cabang tautan publik
+    document.getElementById('public-links').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-toggle-branch]');
+      if (!btn) return;
+      const id = btn.dataset.toggleBranch;
+      if (expandedLinkIds.has(id)) expandedLinkIds.delete(id);
+      else expandedLinkIds.add(id);
+      renderPublicView();
+    });
+
+    // Ketuk foto profil 5x untuk akses login pemilik
+    let tapCount = 0;
+    let tapTimer = null;
+    document.getElementById('public-avatar').addEventListener('click', () => {
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        if (isOwnerLoggedIn) openAdminPanel();
+        else openLoginModal();
+        return;
+      }
+      tapTimer = setTimeout(() => { tapCount = 0; }, 3000);
+    });
+
+    document.getElementById('btn-close-login').addEventListener('click', closeLoginModal);
+    document.getElementById('btn-preview-public').addEventListener('click', closeAdminPanel);
+
+    document.getElementById('btn-refresh-public').addEventListener('click', async () => {
+      if (!db || !currentUser) return;
+      try {
+        const snap = await getDoc(getBioDocRef());
+        if (snap.exists()) {
+          currentData = normalizeBioData(snap.data());
+          renderPublicView();
+        }
+        showToast('Data berhasil diperbarui!', 'info');
+      } catch (_) {
+        showToast('Gagal memuat ulang data.', 'error');
+      }
+    });
+
+    document.getElementById('btn-share-profile').addEventListener('click', () => {
+      const shareUrl = window.location.href;
+      const temp = document.createElement('input');
+      temp.value = shareUrl;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Link profil berhasil disalin!', 'info');
+    });
+
+    // Login Pemilik
+    document.getElementById('auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const loginId = document.getElementById('auth-id').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      if (loginId === OWNER_ID && password === OWNER_PASS) {
+        isOwnerLoggedIn = true;
+        closeLoginModal();
+        openAdminPanel();
+        showToast('Berhasil masuk ke panel admin!');
+      } else {
+        errEl.textContent = 'ID login atau password salah.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      isOwnerLoggedIn = false;
+      closeAdminPanel();
+      showToast('Anda telah keluar.', 'info');
+    });
+
+    // Helper Navigasi Path Cabang
+    const getNodeByPath = (pathStr) => {
+      const parts = pathStr.split('.').map(Number);
+      let node = draftData.links[parts[0]];
+      for (let i = 1; i < parts.length; i++) {
+        if (!node || !Array.isArray(node.subLinks)) return null;
+        node = node.subLinks[parts[i]];
+      }
+      return node;
+    };
+
+    const getParentListAndIndex = (pathStr) => {
+      const parts = pathStr.split('.').map(Number);
+      const targetIdx = parts.pop();
+      let list = draftData.links;
+      for (let i = 0; i < parts.length; i++) {
+        const item = list[parts[i]];
+        if (!item) return null;
+        if (!Array.isArray(item.subLinks)) item.subLinks = [];
+        list = item.subLinks;
+      }
+      return { list, targetIdx };
+    };
+
+    // Event Editor Tautan
+    const adminLinksList = document.getElementById('admin-links-list');
+    adminLinksList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'add-sub') {
+        const node = getNodeByPath(btn.dataset.path);
+        if (node) {
+          if (!Array.isArray(node.subLinks)) node.subLinks = [];
+          node.subLinks.push({ id: crypto.randomUUID(), title: 'Sub-Tautan Baru', url: 'https://', active: true, subLinks: [] });
+        }
+        renderAdminLinks();
+        return;
+      }
+
+      if (action === 'delete-sub') {
+        const res = getParentListAndIndex(btn.dataset.path);
+        if (res) res.list.splice(res.targetIdx, 1);
+        renderAdminLinks();
+        return;
+      }
+
+      const idx = Number(btn.dataset.index);
+      if (action === 'delete') draftData.links.splice(idx, 1);
+      else if (action === 'up' && idx > 0) [draftData.links[idx - 1], draftData.links[idx]] = [draftData.links[idx], draftData.links[idx - 1]];
+      else if (action === 'down' && idx < draftData.links.length - 1) [draftData.links[idx + 1], draftData.links[idx]] = [draftData.links[idx], draftData.links[idx + 1]];
+      renderAdminLinks();
+    });
+
+    adminLinksList.addEventListener('input', (e) => {
+      const subField = e.target.dataset.subField;
+      if (subField && e.target.dataset.path) {
+        const node = getNodeByPath(e.target.dataset.path);
+        if (node) node[subField] = subField === 'active' ? e.target.checked : e.target.value;
+        return;
+      }
+      const idx = Number(e.target.dataset.index);
+      const field = e.target.dataset.field;
+      if (Number.isNaN(idx) || !field) return;
+      draftData.links[idx][field] = field === 'active' ? e.target.checked : e.target.value;
+    });
+
+    document.getElementById('btn-add-link').addEventListener('click', () => {
+      if (!Array.isArray(draftData.links)) draftData.links = [];
+      draftData.links.push({ id: crypto.randomUUID(), title: 'Tautan Baru', url: 'https://', icon: 'link', active: true, subLinks: [] });
+      renderAdminLinks();
+    });
+
+    // Upload Foto Profil (kompres kecil agar aman di Firestore < 1MB)
+    const avatarFileInput = document.getElementById('input-avatar-file');
+    document.getElementById('btn-upload-avatar').addEventListener('click', () => {
+      avatarFileInput.value = '';
+      avatarFileInput.click();
+    });
+    avatarFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSize = 240;
+          let { width, height } = img;
+          if (width > height && width > maxSize) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else if (height > maxSize) {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.72);
+          draftData.avatarUrl = compressed;
+          document.getElementById('input-avatar').value = compressed;
+          document.getElementById('preview-avatar-input').src = compressed;
+          showToast('Foto dipilih! Jangan lupa klik Simpan Perubahan.', 'info');
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-delete-avatar').addEventListener('click', () => {
+      draftData.avatarUrl = '';
+      document.getElementById('input-avatar').value = '';
+      document.getElementById('preview-avatar-input').src = DEFAULT_BIO_DATA.avatarUrl;
+      showToast('Foto profil dihapus.', 'info');
+    });
+
+    document.querySelectorAll('.preset-avatar').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const url = btn.dataset.avatar;
+        draftData.avatarUrl = url;
+        document.getElementById('input-avatar').value = url;
+        document.getElementById('preview-avatar-input').src = url;
+      });
+    });
+
+    document.querySelectorAll('.theme-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftData.theme = btn.dataset.theme;
+        renderAdminThemeButtons();
+      });
+    });
+
+    // Simpan ke Firestore
+    document.getElementById('btn-save-all').addEventListener('click', async () => {
+      if (!isOwnerLoggedIn) return;
+      const btn = document.getElementById('btn-save-all');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Menyimpan...</span>';
+
+      draftData.name = document.getElementById('input-name').value.trim();
+      draftData.username = document.getElementById('input-username').value.trim();
+      draftData.bio = document.getElementById('input-bio').value.trim();
+      draftData.avatarUrl = document.getElementById('input-avatar').value.trim();
+
+      const payload = { ...draftData, updatedAt: new Date().toISOString() };
+
+      try {
+        await saveToCloud(payload);
+        currentData = normalizeBioData(payload);
+        renderPublicView();
+        showToast('Perubahan tersimpan real-time!');
+      } catch (err) {
+        showToast(`Gagal menyimpan: ${err.code || err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    });
+
+    // Export JSON
+    document.getElementById('btn-export-data').addEventListener('click', () => {
+      try {
+        const blob = new Blob([JSON.stringify({ ...draftData, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-bio-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Data berhasil diunduh!');
+      } catch (_) {
+        showToast('Gagal mengunduh data.', 'error');
+      }
+    });
+
+    // Import JSON
+    const importInput = document.getElementById('input-import-file');
+    document.getElementById('btn-import-data').addEventListener('click', () => {
+      importInput.value = '';
+      importInput.click();
+    });
+    importInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const restored = normalizeBioData({ ...parsed, updatedAt: new Date().toISOString() });
+          await saveToCloud(restored);
+          draftData = structuredClone(restored);
+          currentData = structuredClone(restored);
+          populateAdminForm();
+          renderPublicView();
+          showToast('Data berhasil diupload ke cloud!');
+        } catch (_) {
+          showToast('File JSON tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Reset Data
+    const resetModal = document.getElementById('reset-confirm-modal');
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    });
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-reset').addEventListener('click', async () => {
+      try {
+        const resetPayload = normalizeBioData({ ...structuredClone(DEFAULT_BIO_DATA), updatedAt: new Date().toISOString() });
+        await saveToCloud(resetPayload);
+        draftData = structuredClone(resetPayload);
+        currentData = structuredClone(resetPayload);
+        resetModal.classList.add('hidden');
+        populateAdminForm();
+        renderPublicView();
+        showToast('Semua data berhasil direset.', 'info');
+      } catch (err) {
+        showToast(`Gagal reset: ${err.code || err.message}`, 'error');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
